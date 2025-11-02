@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Email Viewer - Template Service</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: #f5f5f5;
+        padding: 20px;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+      .header {
+        background: #2c3e50;
+        color: white;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .header h1 {
+        font-size: 24px;
+      }
+      .refresh-btn {
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .refresh-btn:hover {
+        background: #2980b9;
+      }
+      .emails-list {
+        padding: 20px;
+      }
+      .email-item {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        transition: background 0.2s;
+      }
+      .email-item:hover {
+        background: #f9f9f9;
+      }
+      .email-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+        align-items: center;
+      }
+      .email-subject {
+        font-weight: 600;
+        color: #2c3e50;
+        flex: 1;
+        cursor: pointer;
+      }
+      .email-badge {
+        background: #3498db;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 3px;
+        font-size: 10px;
+        margin-left: 10px;
+      }
+      .email-meta {
+        font-size: 12px;
+        color: #7f8c8d;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .email-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .btn-forward {
+        background: #27ae60;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-forward:hover {
+        background: #229954;
+      }
+      .btn-view {
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-view:hover {
+        background: #2980b9;
+      }
+      .btn-delete {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-delete:hover {
+        background: #c0392b;
+      }
+      .no-selection {
+        text-align: center;
+        color: #95a5a6;
+        padding: 40px;
+      }
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+      }
+      .modal-content {
+        background-color: white;
+        margin: 15% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .modal-header h2 {
+        margin: 0;
+        color: #2c3e50;
+      }
+      .close-btn {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #7f8c8d;
+      }
+      .close-btn:hover {
+        color: #2c3e50;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        color: #2c3e50;
+        font-weight: 500;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        box-sizing: border-box;
+      }
+      .form-group input:focus {
+        outline: none;
+        border-color: #3498db;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 20px;
+      }
+      .btn-primary {
+        background: #27ae60;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .btn-primary:hover {
+        background: #229954;
+      }
+      .btn-primary:disabled {
+        background: #95a5a6;
+        cursor: not-allowed;
+      }
+      .btn-cancel {
+        background: #95a5a6;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .btn-cancel:hover {
+        background: #7f8c8d;
+      }
+      .error-message {
+        color: #e74c3c;
+        font-size: 12px;
+        margin-top: 5px;
+      }
+      .success-message {
+        color: #27ae60;
+        font-size: 14px;
+        margin-top: 10px;
+        padding: 10px;
+        background: #d5f4e6;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>📧 Email Viewer</h1>
+        <button class="refresh-btn" onclick="loadEmails()">🔄 Refresh</button>
+      </div>
+      <div class="emails-list" id="emailsList">
+        <div class="no-selection">Loading emails...</div>
+      </div>
+    </div>
+
+    <!-- Forward Email Modal -->
+    <div id="forwardModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>📧 Forward Email</h2>
+          <button class="close-btn" onclick="closeForwardModal()">
+            &times;
+          </button>
+        </div>
+        <form id="forwardForm" onsubmit="handleForward(event)">
+          <div class="form-group">
+            <label for="forwardTo">To: *</label>
+            <input
+              type="email"
+              id="forwardTo"
+              name="to"
+              required
+              placeholder="recipient@example.com"
+            />
+            <div id="forwardToError" class="error-message"></div>
+          </div>
+          <div class="form-group">
+            <label for="forwardCc">CC (optional):</label>
+            <input
+              type="email"
+              id="forwardCc"
+              name="cc"
+              placeholder="cc@example.com"
+            />
+          </div>
+          <div class="form-group">
+            <label for="forwardBcc">BCC (optional):</label>
+            <input
+              type="email"
+              id="forwardBcc"
+              name="bcc"
+              placeholder="bcc@example.com"
+            />
+          </div>
+          <div id="forwardMessage"></div>
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="btn-cancel"
+              onclick="closeForwardModal()"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary" id="forwardSubmitBtn">
+              Send
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      async function loadEmails() {
+        try {
+          const res = await fetch("/emails?limit=100");
+          const data = await res.json();
+
+          const listEl = document.getElementById("emailsList");
+          if (data.emails.length === 0) {
+            listEl.innerHTML = '<div class="no-selection">No emails yet</div>';
+            return;
+          }
+
+          listEl.innerHTML = data.emails
+            .map(
+              (email) => `
+          <div class="email-item">
+            <div class="email-header">
+              <div class="email-subject" onclick="openEmail('${email.id}')">${
+                email.subject || "(No subject)"
+              }</div>
+              ${
+                email.templateId
+                  ? `<span class="email-badge">${email.type}</span>`
+                  : ""
+              }
+            </div>
+            <div class="email-meta">
+              <span>📤 ${email.from}</span>
+              <span>📥 ${email.to}</span>
+              <span>🕐 ${new Date(email.timestamp).toLocaleString()}</span>
+            </div>
+            <div class="email-actions">
+              <button class="btn-view" onclick="event.stopPropagation(); openEmail('${
+                email.id
+              }')">👁️ View</button>
+              <button class="btn-forward" onclick="event.stopPropagation(); forwardEmail('${
+                email.id
+              }')">📧 Forward</button>
+              <button class="btn-delete" onclick="event.stopPropagation(); deleteEmail('${
+                email.id
+              }')">🗑️ Delete</button>
+            </div>
+          </div>
+        `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading emails:", error);
+          document.getElementById("emailsList").innerHTML =
+            '<div class="no-selection">Error loading emails</div>';
+        }
+      }
+
+      function openEmail(id) {
+        // Open email in new window
+        const url = `/emails/${id}/html`;
+        window.open(
+          url,
+          "emailViewer",
+          "width=1000,height=800,menubar=no,toolbar=no,location=no,status=no"
+        );
+      }
+
+      async function deleteEmail(id) {
+        try {
+          const res = await fetch(`/emails/${id}`, {
+            method: "DELETE",
+          });
+
+          const data = await res.json();
+
+          if (res.ok && data.success) {
+            // Reload the emails list
+            loadEmails();
+          } else {
+            console.error("Error deleting email:", data.error || data.message);
+            alert("Failed to delete email: " + (data.error || data.message));
+          }
+        } catch (error) {
+          console.error("Error deleting email:", error);
+          alert("Error deleting email: " + error.message);
+        }
+      }
+
+      let currentForwardEmailId = null;
+
+      function forwardEmail(id) {
+        currentForwardEmailId = id;
+        document.getElementById("forwardTo").value = "";
+        document.getElementById("forwardCc").value = "";
+        document.getElementById("forwardBcc").value = "";
+        document.getElementById("forwardMessage").innerHTML = "";
+        document.getElementById("forwardToError").textContent = "";
+        document.getElementById("forwardModal").style.display = "block";
+        document.getElementById("forwardSubmitBtn").disabled = false;
+      }
+
+      function closeForwardModal() {
+        document.getElementById("forwardModal").style.display = "none";
+        currentForwardEmailId = null;
+      }
+
+      async function handleForward(event) {
+        event.preventDefault();
+
+        const to = document.getElementById("forwardTo").value.trim();
+        const cc = document.getElementById("forwardCc").value.trim();
+        const bcc = document.getElementById("forwardBcc").value.trim();
+
+        if (!to) {
+          document.getElementById("forwardToError").textContent =
+            "Recipient email is required";
+          return;
+        }
+
+        const submitBtn = document.getElementById("forwardSubmitBtn");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+
+        const messageDiv = document.getElementById("forwardMessage");
+        messageDiv.innerHTML = "";
+        document.getElementById("forwardToError").textContent = "";
+
+        try {
+          const res = await fetch(
+            "/emails/" + currentForwardEmailId + "/forward",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                to: to,
+                cc: cc || undefined,
+                bcc: bcc || undefined,
+              }),
+            }
+          );
+
+          const data = await res.json();
+
+          if (res.ok && data.success) {
+            messageDiv.innerHTML =
+              '<div class="success-message">✅ Email forwarded successfully to ' +
+              data.to +
+              "</div>";
+            setTimeout(() => {
+              closeForwardModal();
+            }, 2000);
+          } else {
+            messageDiv.innerHTML =
+              '<div class="error-message">❌ Error: ' +
+              (data.error || data.message || "Failed to forward email") +
+              "</div>";
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send";
+          }
+        } catch (error) {
+          console.error("Error forwarding email:", error);
+          messageDiv.innerHTML =
+            '<div class="error-message">❌ Error: ' + error.message + "</div>";
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send";
+        }
+      }
+
+      // Close modal when clicking outside
+      window.onclick = function (event) {
+        const modal = document.getElementById("forwardModal");
+        if (event.target === modal) {
+          closeForwardModal();
+        }
+      };
+
+      // Initial load
+      loadEmails();
+      // Refresh every 5 seconds
+      setInterval(loadEmails, 5000);
+    </script>
+  </body>
+</html>

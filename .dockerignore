@@ -1,0 +1,63 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Documentation
+README.md
+*.md
+
+# Development files
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Dependencies
+node_modules
+npm-debug.log
+
+# Testing
+coverage
+.nyc_output
+test
+tests
+*.test.js
+*.spec.js
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (will be mounted at runtime)
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Templates (should be mounted as volume at runtime)
+templates/
+
+# Build artifacts
+dist
+build
+
+# Misc
+.dockerignore
+.editorconfig
+.eslintrc
+.prettierrc
+
